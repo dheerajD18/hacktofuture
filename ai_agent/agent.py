@@ -3,7 +3,6 @@ from flask import Flask, request, jsonify
 from langchain_openai import ChatOpenAI
 from langchain.agents import initialize_agent, Tool
 from opentelemetry import trace
-from opentelemetry.instrumentation.langchain import LangchainInstrumentor
 from opentelemetry.exporter.otlp.proto.http.trace_exporter import OTLPSpanExporter
 from opentelemetry.sdk.trace import TracerProvider
 from opentelemetry.sdk.trace.export import BatchSpanProcessor
@@ -18,9 +17,6 @@ otlp_endpoint = os.getenv("OTLP_ENDPOINT", "http://localhost:4318/v1/traces")
 processor = BatchSpanProcessor(OTLPSpanExporter(endpoint=otlp_endpoint))
 provider.add_span_processor(processor)
 trace.set_tracer_provider(provider)
-
-# Auto-instrument LangChain
-LangchainInstrumentor().instrument()
 
 # Dummy tools
 def get_weather(location):
